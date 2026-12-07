@@ -143,6 +143,27 @@ describe('UTreeSelect', () => {
     wrapper.unmount();
   });
 
+  it('移动 sheet 的 columns 双栏切换分类', async () => {
+    const columns = [
+      { key: 'zj', label: '浙江', children: [{ key: 'hz', label: '杭州' }] },
+      { key: 'js', label: '江苏', children: [{ key: 'nj', label: '南京' }] },
+    ];
+    const wrapper = mount(UTreeSelect, {
+      props: { nodes: columns, mobileMode: 'sheet', mobileLayout: 'columns' },
+      attachTo: document.body,
+    });
+    await wrapper.find('.u-tree-select').trigger('click');
+    await wrapper.vm.$nextTick();
+    expect(document.querySelector('.u-tree-select__body.is-columns')).not.toBeNull();
+    const nav = [...document.querySelectorAll<HTMLElement>('.u-tree-select__nav-item')];
+    expect(nav.map((item) => item.textContent?.trim())).toEqual(['浙江', '江苏']);
+    expect(document.querySelector('.u-tree__label')?.textContent?.trim()).toBe('杭州');
+    nav[1]!.click();
+    await wrapper.vm.$nextTick();
+    expect(document.querySelector('.u-tree__label')?.textContent?.trim()).toBe('南京');
+    wrapper.unmount();
+  });
+
   it('显式 sheet 模式渲染抽屉', async () => {
     const wrapper = mount(UTreeSelect, {
       props: { nodes, mobileMode: 'sheet', multiple: true },

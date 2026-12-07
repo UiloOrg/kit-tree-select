@@ -7,5 +7,7 @@
   "examples.SearchDemo": "搜索",
   "examples.PathDemo": "显示路径",
   "examples.MobileDemo": "移动端面板",
-  "examples.InnerDemo": "内部组件"
+  "examples.InnerDemo": "内部组件",
+  "examples.ColumnsDemo": "双栏分类",
+  "props.mobileLayout": "移动端树布局：auto / tree / drill / columns。"
 }

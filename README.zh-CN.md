@@ -274,47 +274,90 @@ const subComponents = { tree: { props: { indent: 24 } } };
 </template>
 ```
 
+### 双栏分类
+
+```vue
+<script setup lang="ts">
+import { UTreeSelect, type TreeSelectNode } from '@uilo/kit-tree-select';
+import { ref } from 'vue';
+
+const nodes: TreeSelectNode[] = [
+  {
+    key: 'zj',
+    label: '浙江',
+    children: [
+      { key: 'hz', label: '杭州' },
+      { key: 'wz', label: '温州' },
+    ],
+  },
+  {
+    key: 'js',
+    label: '江苏',
+    children: [
+      { key: 'nj', label: '南京' },
+      { key: 'wx', label: '无锡' },
+    ],
+  },
+  { key: 'fj', label: '福建', disabled: true },
+];
+
+const value = ref('hz');
+</script>
+
+<template>
+  <UTreeSelect
+    v-model="value"
+    :nodes="nodes"
+    mobile-mode="sheet"
+    mobile-layout="columns"
+    placeholder="选择城市"
+    label="城市"
+  />
+</template>
+```
+
 ## API
 
 ### 属性
 
-| 属性                   | 类型                                               | 默认值     | 说明                              |
-| ---------------------- | -------------------------------------------------- | ---------- | --------------------------------- |
-| `modelValue?`          | `string \| string[]`                               | `—`        | 双向绑定值；多选为数组。          |
-| `nodes`                | `TreeSelectNode[]`                                 | `[]`       | 根节点。                          |
-| `multiple?`            | `boolean`                                          | `false`    | 是否多选。                        |
-| `checkable?`           | `boolean`                                          | `false`    | 是否显示复选框；仅多选时生效。    |
-| `checkStrictly?`       | `boolean`                                          | `false`    | 勾选不联动父子节点。              |
-| `showCheckedStrategy?` | `'all' \| 'parent' \| 'child'`                     | `'child'`  | 勾选结果策略。                    |
-| `placeholder?`         | `string`                                           | `''`       | 占位文案。                        |
-| `title?`               | `string`                                           | `''`       | 面板标题。                        |
-| `size?`                | `'sm' \| 'md' \| 'lg'`                             | `'md'`     | 尺寸档位。                        |
-| `disabled?`            | `boolean`                                          | `false`    | 是否禁用。                        |
-| `invalid?`             | `boolean`                                          | `false`    | 错误态。                          |
-| `required?`            | `boolean`                                          | `false`    | 是否必填（ARIA）。                |
-| `clearable?`           | `boolean`                                          | `false`    | 是否可清除。                      |
-| `loading?`             | `boolean`                                          | `false`    | 受控加载状态。                    |
-| `searchable?`          | `boolean`                                          | `false`    | 是否可搜索。                      |
-| `filterMethod?`        | `(query: string, node: TreeSelectNode) => boolean` | `—`        | 自定义搜索匹配。                  |
-| `maxTagCount?`         | `number`                                           | `0`        | 折叠标签时展示数量。              |
-| `collapseTags?`        | `boolean`                                          | `false`    | 是否折叠超出数量的标签。          |
-| `showPath?`            | `boolean`                                          | `false`    | 是否在触发器中显示完整路径。      |
-| `pathSeparator?`       | `string`                                           | `'/'`      | 路径分隔符。                      |
-| `emptyText?`           | `string`                                           | `''`       | 空数据文案。                      |
-| `noMatchText?`         | `string`                                           | `''`       | 无匹配文案。                      |
-| `defaultExpandAll?`    | `boolean`                                          | `false`    | 默认展开全部节点。                |
-| `defaultExpandedKeys?` | `string[]`                                         | `[]`       | 默认展开的节点键。                |
-| `expandedKeys?`        | `string[]`                                         | `—`        | 展开的节点键；传入时受控。        |
-| `mobileMode?`          | `'auto' \| 'popover' \| 'sheet'`                   | `'auto'`   | 面板出现方式。                    |
-| `treeMode?`            | `'auto' \| 'tree' \| 'drill'`                      | `'auto'`   | 树的移动端导航方式。              |
-| `placement?`           | `'bottom' \| 'top'`                                | `'bottom'` | 面板首选方向。                    |
-| `adaptive?`            | `boolean`                                          | `true`     | 空间不足时自动翻转。              |
-| `id?`                  | `string`                                           | `''`       | 原生 id。                         |
-| `name?`                | `string`                                           | `''`       | 原生 name；提交时写入隐藏 input。 |
-| `ariaLabel?`           | `string`                                           | `''`       | 无可见标签时的可访问名称。        |
-| `ariaLabelledby?`      | `string`                                           | `''`       | 关联可见标签的 id。               |
-| `ariaDescribedby?`     | `string`                                           | `''`       | 关联提示或错误文本的 id。         |
-| `subComponents?`       | `SubComponents`                                    | `{}`       | 内部组件配置。                    |
+| 属性                   | 类型                                               | 默认值     | 说明                                                        |
+| ---------------------- | -------------------------------------------------- | ---------- | ----------------------------------------------------------- |
+| `modelValue?`          | `string \| string[]`                               | `—`        | 双向绑定值；多选为数组。                                    |
+| `nodes`                | `TreeSelectNode[]`                                 | `[]`       | 根节点。                                                    |
+| `multiple?`            | `boolean`                                          | `false`    | 是否多选。                                                  |
+| `checkable?`           | `boolean`                                          | `false`    | 是否显示复选框；仅多选时生效。                              |
+| `checkStrictly?`       | `boolean`                                          | `false`    | 勾选不联动父子节点。                                        |
+| `showCheckedStrategy?` | `'all' \| 'parent' \| 'child'`                     | `'child'`  | 勾选结果策略。                                              |
+| `placeholder?`         | `string`                                           | `''`       | 占位文案。                                                  |
+| `title?`               | `string`                                           | `''`       | 面板标题。                                                  |
+| `size?`                | `'sm' \| 'md' \| 'lg'`                             | `'md'`     | 尺寸档位。                                                  |
+| `disabled?`            | `boolean`                                          | `false`    | 是否禁用。                                                  |
+| `invalid?`             | `boolean`                                          | `false`    | 错误态。                                                    |
+| `required?`            | `boolean`                                          | `false`    | 是否必填（ARIA）。                                          |
+| `clearable?`           | `boolean`                                          | `false`    | 是否可清除。                                                |
+| `loading?`             | `boolean`                                          | `false`    | 受控加载状态。                                              |
+| `searchable?`          | `boolean`                                          | `false`    | 是否可搜索。                                                |
+| `filterMethod?`        | `(query: string, node: TreeSelectNode) => boolean` | `—`        | 自定义搜索匹配。                                            |
+| `maxTagCount?`         | `number`                                           | `0`        | 折叠标签时展示数量。                                        |
+| `collapseTags?`        | `boolean`                                          | `false`    | 是否折叠超出数量的标签。                                    |
+| `showPath?`            | `boolean`                                          | `false`    | 是否在触发器中显示完整路径。                                |
+| `pathSeparator?`       | `string`                                           | `'/'`      | 路径分隔符。                                                |
+| `emptyText?`           | `string`                                           | `''`       | 空数据文案。                                                |
+| `noMatchText?`         | `string`                                           | `''`       | 无匹配文案。                                                |
+| `defaultExpandAll?`    | `boolean`                                          | `false`    | 默认展开全部节点。                                          |
+| `defaultExpandedKeys?` | `string[]`                                         | `[]`       | 默认展开的节点键。                                          |
+| `expandedKeys?`        | `string[]`                                         | `—`        | 展开的节点键；传入时受控。                                  |
+| `mobileMode?`          | `'auto' \| 'popover' \| 'sheet'`                   | `'auto'`   | 面板出现方式。                                              |
+| `mobileLayout?`        | `'auto' \| 'tree' \| 'drill' \| 'columns'`         | `'auto'`   | 移动端树布局：auto 按深度选择，columns 为左分类右选项双栏。 |
+| `treeMode?`            | `'auto' \| 'tree' \| 'drill'`                      | `'auto'`   | 树的移动端导航方式；保留兼容，建议使用 mobileLayout。       |
+| `placement?`           | `'bottom' \| 'top'`                                | `'bottom'` | 面板首选方向。                                              |
+| `adaptive?`            | `boolean`                                          | `true`     | 空间不足时自动翻转。                                        |
+| `id?`                  | `string`                                           | `''`       | 原生 id。                                                   |
+| `name?`                | `string`                                           | `''`       | 原生 name；提交时写入隐藏 input。                           |
+| `ariaLabel?`           | `string`                                           | `''`       | 无可见标签时的可访问名称。                                  |
+| `ariaLabelledby?`      | `string`                                           | `''`       | 关联可见标签的 id。                                         |
+| `ariaDescribedby?`     | `string`                                           | `''`       | 关联提示或错误文本的 id。                                   |
+| `subComponents?`       | `SubComponents`                                    | `{}`       | 内部组件配置。                                              |
 
 ### 事件
 

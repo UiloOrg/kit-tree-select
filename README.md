@@ -274,6 +274,48 @@ const subComponents = { tree: { props: { indent: 24 } } };
 </template>
 ```
 
+### Columns
+
+```vue
+<script setup lang="ts">
+import { UTreeSelect, type TreeSelectNode } from '@uilo/kit-tree-select';
+import { ref } from 'vue';
+
+const nodes: TreeSelectNode[] = [
+  {
+    key: 'zj',
+    label: 'Zhejiang',
+    children: [
+      { key: 'hz', label: 'Hangzhou' },
+      { key: 'wz', label: 'Wenzhou' },
+    ],
+  },
+  {
+    key: 'js',
+    label: 'Jiangsu',
+    children: [
+      { key: 'nj', label: 'Nanjing' },
+      { key: 'wx', label: 'Wuxi' },
+    ],
+  },
+  { key: 'fj', label: 'Fujian', disabled: true },
+];
+
+const value = ref('hz');
+</script>
+
+<template>
+  <UTreeSelect
+    v-model="value"
+    :nodes="nodes"
+    mobile-mode="sheet"
+    mobile-layout="columns"
+    placeholder="Select a city"
+    label="City"
+  />
+</template>
+```
+
 ## API
 
 ### Props
@@ -306,6 +348,7 @@ const subComponents = { tree: { props: { indent: 24 } } };
 | `defaultExpandedKeys?` | `string[]`                                         | `[]`       | Default expanded keys.                              |
 | `expandedKeys?`        | `string[]`                                         | `—`        | Expanded keys; controlled when provided.            |
 | `mobileMode?`          | `'auto' \| 'popover' \| 'sheet'`                   | `'auto'`   | Panel surface mode.                                 |
+| `mobileLayout?`        | `'auto' \| 'tree' \| 'drill' \| 'columns'`         | `'auto'`   | Mobile tree layout: auto, tree, drill, or columns.  |
 | `treeMode?`            | `'auto' \| 'tree' \| 'drill'`                      | `'auto'`   | Tree navigation mode.                               |
 | `placement?`           | `'bottom' \| 'top'`                                | `'bottom'` | Preferred panel placement.                          |
 | `adaptive?`            | `boolean`                                          | `true`     | Flip when space is insufficient.                    |

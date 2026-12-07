@@ -97,7 +97,8 @@
       "SearchDemo",
       "PathDemo",
       "MobileDemo",
-      "InnerDemo"
+      "InnerDemo",
+      "ColumnsDemo"
     ]
   }
 }

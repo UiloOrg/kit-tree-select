@@ -57,5 +57,7 @@
   "examples.SearchDemo": "Search",
   "examples.PathDemo": "Show path",
   "examples.MobileDemo": "Mobile panel",
-  "examples.InnerDemo": "Internal components"
+  "examples.InnerDemo": "Internal components",
+  "examples.ColumnsDemo": "Columns",
+  "props.mobileLayout": "Mobile tree layout: auto, tree, drill, or columns."
 }

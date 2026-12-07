@@ -95,7 +95,12 @@ export interface Props {
   expandedKeys?: string[];
   /** 面板出现方式。 */
   mobileMode?: 'auto' | 'popover' | 'sheet';
-  /** 树的移动端导航方式。 */
+  /**
+   * 移动端树布局：auto 按深度选择，columns 为左分类右选项双栏。
+   * @default 'auto'
+   */
+  mobileLayout?: 'auto' | 'tree' | 'drill' | 'columns';
+  /** 树的移动端导航方式；保留兼容，建议使用 mobileLayout。 */
   treeMode?: 'auto' | 'tree' | 'drill';
   /** 面板首选方向。 */
   placement?: 'bottom' | 'top';
@@ -215,6 +220,7 @@ const rawProps = withDefaults(defineProps<Props>(), {
   defaultExpandedKeys: () => [],
   expandedKeys: undefined,
   mobileMode: 'auto',
+  mobileLayout: 'auto',
   treeMode: 'auto',
   placement: 'bottom',
   adaptive: true,
@@ -270,10 +276,31 @@ const nodeMap = computed(
 const maxDepth = computed(() =>
   nodeInfos.value.reduce((max, info) => Math.max(max, info.depth), 0),
 );
+const treeLayout = computed(() =>
+  props.mobileLayout !== 'auto'
+    ? props.mobileLayout
+    : props.treeMode === 'drill'
+      ? 'drill'
+      : props.treeMode === 'tree'
+        ? 'tree'
+        : 'auto',
+);
+const columnsEnabled = computed(
+  () =>
+    isSheet.value &&
+    !query.value.trim() &&
+    (treeLayout.value === 'columns' || (treeLayout.value === 'auto' && maxDepth.value <= 2)),
+);
 const drillEnabled = computed(
   () =>
-    props.treeMode === 'drill' ||
-    (props.treeMode === 'auto' && isSheet.value && maxDepth.value > 3),
+    isSheet.value &&
+    !columnsEnabled.value &&
+    (treeLayout.value === 'drill' || (treeLayout.value === 'auto' && maxDepth.value > 2)),
+);
+const activeNavKey = ref('');
+const navNodes = computed(() => props.nodes);
+const activeNavNode = computed(
+  () => navNodes.value.find((node) => node.key === activeNavKey.value) ?? navNodes.value[0],
 );
 
 const resolvedExpanded = computed(() => props.expandedKeys ?? innerExpanded.value);
@@ -296,12 +323,15 @@ const drillNode = computed(() => {
 });
 const panelNodes = computed(() => {
   if (query.value.trim()) return matchedNodes.value;
+  if (columnsEnabled.value) return activeNavNode.value?.children ?? [];
   if (drillEnabled.value && drillPath.value.length) return drillNode.value?.children ?? [];
   return props.nodes;
 });
-const panelDepthOffset = computed(() =>
-  drillEnabled.value && !query.value.trim() ? drillPath.value.length : 0,
-);
+const panelDepthOffset = computed(() => {
+  if (query.value.trim()) return 0;
+  if (columnsEnabled.value) return 1;
+  return drillEnabled.value ? drillPath.value.length : 0;
+});
 const breadcrumb = computed(() =>
   drillPath.value.flatMap((key) => {
     const info = nodeMap.value.get(key);
@@ -382,11 +412,23 @@ watch(open, (value) => {
   }
 });
 
+const resolveOpenPosition = (): { navKey: string; path: string[] } => {
+  const key = values.value[0] ?? innerChecked.value[0] ?? '';
+  const info = key ? nodeMap.value.get(key) : undefined;
+  return {
+    navKey: info?.path[0]?.key ?? props.nodes[0]?.key ?? '',
+    path: drillEnabled.value ? (info?.path.slice(0, -1).map((node) => node.key) ?? []) : [],
+  };
+};
+
 const openPanel = (): void => {
   if (props.disabled || open.value) return;
   open.value = true;
   pendingValue.value = [...values.value];
   pendingChecked.value = [...innerChecked.value];
+  const position = resolveOpenPosition();
+  activeNavKey.value = position.navKey;
+  drillPath.value = position.path;
 };
 const close = (): void => {
   open.value = false;
@@ -469,6 +511,7 @@ const treeProps = computed<Partial<TreeProps>>(() => {
     checkStrictly: props.checkStrictly,
     checkOnSelect: isCheckable.value,
     depthOffset: panelDepthOffset.value,
+    indentOffset: panelDepthOffset.value,
     emptyText: noMatches.value
       ? props.noMatchText || props.emptyText || locale.value.common.empty
       : props.emptyText,
@@ -488,7 +531,7 @@ const treeEvents = computed(() =>
 );
 const tagProps = computed<Partial<TagProps>>(() =>
   mergeSubProps(props.subComponents?.tag?.props ?? {}, {
-    size: 'sm',
+    size: inputMode.value.coarsePointer ? 'md' : 'sm',
     closable: !props.disabled,
   }),
 );
@@ -655,14 +698,38 @@ defineExpose({
               {{ item.label }}
             </button>
           </div>
-          <UTree ref="treeRef" v-bind="treeProps" v-on="treeEvents">
-            <template #node="scope">
-              <slot name="node" v-bind="scope">{{ scope.node.label }}</slot>
-            </template>
-            <template #empty>
-              <slot name="empty">{{ noMatches ? noMatchText || emptyText : emptyText }}</slot>
-            </template>
-          </UTree>
+          <div class="u-tree-select__body" :class="{ 'is-columns': columnsEnabled }">
+            <div v-if="columnsEnabled" class="u-tree-select__nav" role="tablist">
+              <button
+                v-for="node in navNodes"
+                :key="node.key"
+                type="button"
+                role="tab"
+                class="u-tree-select__nav-item"
+                :class="{ 'is-active': activeNavNode?.key === node.key }"
+                :aria-selected="activeNavNode?.key === node.key"
+                :disabled="node.disabled"
+                @click="activeNavKey = node.key"
+              >
+                {{ node.label }}
+              </button>
+            </div>
+            <div class="u-tree-select__content">
+              <UTree ref="treeRef" v-bind="treeProps" v-on="treeEvents">
+                <template #node="scope">
+                  <slot name="node" v-bind="scope">
+                    <span class="u-tree-select__node-label">{{ scope.node.label }}</span>
+                    <span v-if="scope.selected" class="u-tree-select__check" aria-hidden="true"
+                      >✓</span
+                    >
+                  </slot>
+                </template>
+                <template #empty>
+                  <slot name="empty">{{ noMatches ? noMatchText || emptyText : emptyText }}</slot>
+                </template>
+              </UTree>
+            </div>
+          </div>
         </div>
       </template>
     </UPopover>
@@ -699,14 +766,36 @@ defineExpose({
           {{ item.label }}
         </button>
       </div>
-      <UTree ref="treeRef" v-bind="treeProps" v-on="treeEvents">
-        <template #node="scope">
-          <slot name="node" v-bind="scope">{{ scope.node.label }}</slot>
-        </template>
-        <template #empty>
-          <slot name="empty">{{ noMatches ? noMatchText || emptyText : emptyText }}</slot>
-        </template>
-      </UTree>
+      <div class="u-tree-select__body" :class="{ 'is-columns': columnsEnabled }">
+        <div v-if="columnsEnabled" class="u-tree-select__nav" role="tablist">
+          <button
+            v-for="node in navNodes"
+            :key="node.key"
+            type="button"
+            role="tab"
+            class="u-tree-select__nav-item"
+            :class="{ 'is-active': activeNavNode?.key === node.key }"
+            :aria-selected="activeNavNode?.key === node.key"
+            :disabled="node.disabled"
+            @click="activeNavKey = node.key"
+          >
+            {{ node.label }}
+          </button>
+        </div>
+        <div class="u-tree-select__content">
+          <UTree ref="treeRef" v-bind="treeProps" v-on="treeEvents">
+            <template #node="scope">
+              <slot name="node" v-bind="scope">
+                <span class="u-tree-select__node-label">{{ scope.node.label }}</span>
+                <span v-if="scope.selected" class="u-tree-select__check" aria-hidden="true">✓</span>
+              </slot>
+            </template>
+            <template #empty>
+              <slot name="empty">{{ noMatches ? noMatchText || emptyText : emptyText }}</slot>
+            </template>
+          </UTree>
+        </div>
+      </div>
     </div>
     <template v-if="multiple" #footer>
       <slot name="footer">
@@ -857,6 +946,92 @@ defineExpose({
   min-width: 0;
 }
 
+.u-tree-select__body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.u-tree-select__body.is-columns {
+  flex-direction: row;
+  height: min(55dvh, var(--uilo-size-480));
+  overflow: hidden;
+  border: var(--uilo-border-width-hairline) solid var(--uilo-color-border-default);
+  border-radius: var(--uilo-radius-md);
+}
+
+.u-tree-select__nav {
+  flex: 0 0 34%;
+  min-width: 0;
+  overflow-y: auto;
+  background: var(--uilo-color-bg-subtle);
+  border-right: var(--uilo-border-width-hairline) solid var(--uilo-color-border-default);
+  overscroll-behavior: contain;
+}
+
+.u-tree-select__nav-item {
+  width: 100%;
+  min-height: var(--uilo-size-48);
+  padding: var(--uilo-space-3);
+  border: 0;
+  background: transparent;
+  color: var(--uilo-color-text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--uilo-font-size-14);
+  text-align: left;
+}
+
+.u-tree-select__nav-item.is-active {
+  background: var(--uilo-color-bg-surface);
+  color: var(--uilo-color-text-primary);
+  border-inline-start: var(--uilo-border-width-strong) solid var(--uilo-color-action-primary);
+  font-weight: var(--uilo-font-weight-medium);
+}
+
+.u-tree-select__nav-item:disabled {
+  color: var(--uilo-color-text-disabled);
+  cursor: not-allowed;
+}
+
+.u-tree-select__content {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: var(--uilo-space-2);
+  background: var(--uilo-color-bg-surface);
+  overscroll-behavior: contain;
+}
+
+.u-tree-select__body.is-columns :deep(.u-tree__spacer) {
+  width: 0;
+}
+
+.u-tree-select__body.is-columns :deep(.u-tree) {
+  padding: 0;
+}
+
+.u-tree-select__body.is-columns :deep(.u-tree__label) {
+  padding-inline: var(--uilo-space-2);
+  font-weight: var(--uilo-font-weight-medium);
+}
+
+.u-tree-select__node-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.u-tree-select__check {
+  display: none;
+  margin-inline-start: auto;
+  color: var(--uilo-color-action-primary);
+  font-size: var(--uilo-font-size-16);
+}
+
+.u-tree-select__body.is-columns .u-tree-select__check {
+  display: inline-flex;
+}
+
 .u-tree-select__search {
   width: 100%;
   min-height: max(var(--uilo-control-height-md), var(--uilo-control-height-touch-min));
@@ -903,6 +1078,20 @@ defineExpose({
   border-color: var(--uilo-color-action-primary);
   background: var(--uilo-color-action-primary);
   color: var(--uilo-color-action-primary-fg);
+}
+
+@media (pointer: coarse), (any-pointer: coarse) {
+  .u-tree-select__nav-item {
+    min-height: var(--uilo-size-48);
+    padding: var(--uilo-space-3) var(--uilo-space-3);
+    font-size: var(--uilo-font-size-16);
+  }
+}
+
+:global(html[data-uilo-touch] .u-tree-select__nav-item) {
+  min-height: var(--uilo-size-48);
+  padding: var(--uilo-space-3) var(--uilo-space-3);
+  font-size: var(--uilo-font-size-16);
 }
 
 @media (hover: hover) and (pointer: fine) {

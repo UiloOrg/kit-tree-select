@@ -20,7 +20,10 @@
 - 本包不依赖父仓：`pnpm install`、`pnpm build`、`pnpm test`、`pnpm typecheck`、`pnpm lint` 均可单独执行。
 - 文档由父仓 `packages/kit/docs` 扫描生成，本包不维护 VitePress 站点。
 
+## 强制红线
+
+- GitHub 操作现取 `TOK=$(security find-generic-password -s uilo-github-mcp -w)`，禁止回显/落文件。
+
 ## 规则加载（必读）
 
 - `docs/agents/core/规则体系.md`（必读：规则分层、读取顺序、归属判定）。
-- `docs/agents/frontend/移动端与触屏交互.md`（移动面板与触屏热区）。

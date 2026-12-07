@@ -74,3 +74,18 @@ test.describe('Android 平板', () => {
     });
   });
 });
+
+test('移动端 · columns 双栏分类', async ({ page }, testInfo) => {
+  await prepare(page, 'columns');
+  await page.locator('.u-tree-select').first().click();
+  await expect(page.locator('.u-tree-select__body.is-columns')).toBeVisible();
+  const nav = page.locator('.u-tree-select__nav-item');
+  await expect(nav).toHaveCount(3);
+  await expect(page.locator('.u-tree__label').first()).toContainText('杭州');
+  await nav.nth(1).click();
+  await expect(page.locator('.u-tree__label').first()).toContainText('南京');
+  await captureStep(page, testInfo, '05-columns', {
+    selector: '.u-drawer',
+    kind: 'after',
+  });
+});
