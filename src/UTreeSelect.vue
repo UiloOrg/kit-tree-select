@@ -797,9 +797,13 @@ defineExpose({
         </div>
       </div>
     </div>
-    <template v-if="multiple" #footer>
-      <slot name="footer">
-        <button type="button" class="u-tree-select__action" @click="cancel">
+    <template v-if="isSheet" #footer>
+      <slot v-if="multiple" name="footer">
+        <button
+          type="button"
+          class="u-tree-select__action u-tree-select__action--cancel"
+          @click="cancel"
+        >
           {{ locale.common.cancel }}
         </button>
         <button
@@ -810,6 +814,14 @@ defineExpose({
           {{ locale.common.confirm }}
         </button>
       </slot>
+      <button
+        v-else
+        type="button"
+        class="u-tree-select__action u-tree-select__action--cancel"
+        @click="cancel"
+      >
+        {{ locale.common.cancel }}
+      </button>
     </template>
   </UDrawer>
 </template>
@@ -1072,6 +1084,12 @@ defineExpose({
   color: var(--uilo-color-text-primary);
   cursor: pointer;
   font: inherit;
+}
+
+.u-tree-select__action--cancel {
+  border-color: transparent;
+  background: transparent;
+  color: var(--uilo-color-text-muted);
 }
 
 .u-tree-select__action--primary {
