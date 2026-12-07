@@ -1,0 +1,11 @@
+{
+  "meta.title": "树形选择器",
+  "meta.description": "从层级数据中选择单个或多个节点，支持搜索、路径、勾选联动与移动端面板。",
+  "examples.BasicDemo": "基础用法",
+  "examples.MultipleDemo": "多选",
+  "examples.CheckableDemo": "勾选与联动",
+  "examples.SearchDemo": "搜索",
+  "examples.PathDemo": "显示路径",
+  "examples.MobileDemo": "移动端面板",
+  "examples.InnerDemo": "内部组件"
+}
