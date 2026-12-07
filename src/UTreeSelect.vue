@@ -698,7 +698,11 @@ defineExpose({
               {{ item.label }}
             </button>
           </div>
-          <div class="u-tree-select__body" :class="{ 'is-columns': columnsEnabled }">
+          <div
+            class="u-tree-select__body"
+            :class="{ 'is-columns': columnsEnabled }"
+            :data-uilo-mobile-only="columnsEnabled ? 'true' : undefined"
+          >
             <div v-if="columnsEnabled" class="u-tree-select__nav" role="tablist">
               <button
                 v-for="node in navNodes"
@@ -736,7 +740,7 @@ defineExpose({
   </div>
 
   <UDrawer v-if="isSheet" ref="drawerRef" v-bind="drawerProps" v-on="drawerEvents">
-    <div :id="panelId" class="u-tree-select__panel">
+    <div :id="panelId" class="u-tree-select__panel" data-uilo-mobile-only="true">
       <input
         v-if="searchable"
         ref="searchEl"
@@ -766,7 +770,11 @@ defineExpose({
           {{ item.label }}
         </button>
       </div>
-      <div class="u-tree-select__body" :class="{ 'is-columns': columnsEnabled }">
+      <div
+        class="u-tree-select__body"
+        :class="{ 'is-columns': columnsEnabled }"
+        :data-uilo-mobile-only="columnsEnabled ? 'true' : undefined"
+      >
         <div v-if="columnsEnabled" class="u-tree-select__nav" role="tablist">
           <button
             v-for="node in navNodes"
@@ -1098,7 +1106,7 @@ defineExpose({
   color: var(--uilo-color-action-primary-fg);
 }
 
-@media (pointer: coarse), (any-pointer: coarse) {
+@media (pointer: coarse) {
   .u-tree-select__nav-item {
     min-height: var(--uilo-size-48);
     padding: var(--uilo-space-3) var(--uilo-space-3);
