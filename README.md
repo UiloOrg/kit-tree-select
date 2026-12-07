@@ -278,8 +278,9 @@ const subComponents = { tree: { props: { indent: 24 } } };
 
 ```vue
 <script setup lang="ts">
-import { UTreeSelect, type TreeSelectNode } from '@uilo/kit-tree-select';
 import { ref } from 'vue';
+
+import { UTreeSelect, type TreeSelectNode } from '@uilo/kit-tree-select';
 
 const nodes: TreeSelectNode[] = [
   {
