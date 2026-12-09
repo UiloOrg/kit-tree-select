@@ -33,6 +33,6 @@ const value = ref('hz');
     mobile-mode="sheet"
     mobile-layout="columns"
     placeholder="选择城市"
-    label="城市"
+    aria-label="双栏分类"
   />
 </template>

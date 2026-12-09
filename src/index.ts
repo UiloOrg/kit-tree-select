@@ -8,6 +8,8 @@ export type {
   Slots as TreeSelectSlots,
   SubComponents as TreeSelectSubComponents,
   TreeSelectDrawerPart,
+  TreeSelectFieldNames,
+  TreeSelectInputNode,
   TreeSelectNode,
   TreeSelectPopoverPart,
   TreeSelectTreePart,

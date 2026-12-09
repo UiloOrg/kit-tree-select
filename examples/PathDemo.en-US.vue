@@ -25,8 +25,9 @@ const value = ref('beijing');
     v-model="value"
     :nodes="nodes"
     show-path
+    path-separator=" / "
     :default-expanded-keys="['asia', 'china']"
     placeholder="Select region"
-    label="Region"
+    aria-label="Select region"
   />
 </template>

@@ -15,7 +15,10 @@ const nodes: TreeSelectNode[] = [
 ];
 
 const value = ref('');
-const subComponents = { tree: { props: { indent: 24 } } };
+const subComponents = {
+  tree: { props: { indent: 24 } },
+  popover: { props: { panelClass: 'demo-panel' } },
+};
 </script>
 
 <template>
@@ -25,6 +28,19 @@ const subComponents = { tree: { props: { indent: 24 } } };
     :sub-components="subComponents"
     :default-expanded-keys="['root']"
     placeholder="Select a node"
-    label="Node"
-  />
+    aria-label="Internal components"
+  >
+    <template #sub-component-popover-title>
+      <span class="demo-title">Select a node</span>
+    </template>
+    <template #sub-component-drawer-header>
+      <span class="demo-title">Select a node</span>
+    </template>
+  </UTreeSelect>
 </template>
+
+<style scoped>
+.demo-title {
+  font-weight: var(--uilo-font-weight-medium);
+}
+</style>

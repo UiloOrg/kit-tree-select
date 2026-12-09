@@ -24,6 +24,6 @@ const value = ref('button');
     :nodes="nodes"
     :default-expanded-keys="['src']"
     placeholder="Select a file"
-    label="Project files"
+    aria-label="Project files"
   />
 </template>

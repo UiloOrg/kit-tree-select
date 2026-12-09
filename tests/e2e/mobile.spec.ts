@@ -45,14 +45,36 @@ test('移动端 · 底部面板与触屏热区', async ({ page }, testInfo) => {
 });
 
 test('移动端 · 多选确认与搜索', async ({ page }, testInfo) => {
-  await prepare(page, 'checkable');
+  await prepare(page, 'events');
   await page.locator('.u-tree-select').first().click();
   const drawer = page.locator('.u-drawer');
   await expect(drawer).toBeVisible();
-  await page.locator('.u-drawer .u-tree__label').first().click();
+  await drawer.locator('.u-tree-select__search').fill('输入框');
+  const matched = drawer.locator('.u-tree__label', { hasText: '输入框' });
+  await expect(matched).toHaveCount(1);
+  await matched.first().click();
   await page.getByRole('button', { name: '确认' }).click();
   await expect(drawer).toBeHidden();
   await captureStep(page, testInfo, '03-multiple', {
+    selector: '.u-tree-select',
+    kind: 'after',
+  });
+});
+
+test('移动端 · 关闭确认后即时提交', async ({ page }, testInfo) => {
+  await prepare(page, 'multiple');
+  await page.locator('.u-tree-select').first().click();
+  const drawer = page.locator('.u-drawer');
+  await expect(drawer).toBeVisible();
+  const trigger = page.locator('.u-tree-select').first();
+  await expect(trigger.locator('.u-tag')).toHaveCount(2);
+  await drawer.locator('.u-tree__label', { hasText: '颜色' }).first().click();
+  await expect(trigger.locator('.u-tag')).toHaveCount(1);
+  await expect(drawer).toBeVisible();
+  await page.getByRole('button', { name: '取消' }).click();
+  await expect(drawer).toBeHidden();
+  await expect(trigger.locator('.u-tag')).toHaveCount(1);
+  await captureStep(page, testInfo, '03-immediate', {
     selector: '.u-tree-select',
     kind: 'after',
   });

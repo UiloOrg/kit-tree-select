@@ -12,10 +12,17 @@ const nodes: TreeSelectNode[] = [
       { key: 'layout', label: '布局' },
     ],
   },
-  { key: 'code', label: '代码' },
+  {
+    key: 'code',
+    label: '代码',
+    children: [
+      { key: 'vue', label: 'Vue' },
+      { key: 'typescript', label: 'TypeScript' },
+    ],
+  },
 ];
 
-const value = ref<string[]>(['color']);
+const value = ref<string[]>(['color', 'layout']);
 </script>
 
 <template>
@@ -23,8 +30,11 @@ const value = ref<string[]>(['color']);
     v-model="value"
     :nodes="nodes"
     multiple
-    :default-expanded-keys="['design']"
-    placeholder="选择标签"
-    label="内容标签"
+    :min="1"
+    :max="2"
+    :need-confirm="false"
+    :default-expanded-keys="['design', 'code']"
+    placeholder="最多选择 2 项"
+    aria-label="多选，最多两项"
   />
 </template>

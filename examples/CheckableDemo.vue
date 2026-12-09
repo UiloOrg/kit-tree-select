@@ -25,6 +25,6 @@ const value = ref<string[]>(['alice']);
     checkable
     :default-expanded-keys="['team']"
     placeholder="选择成员"
-    label="团队成员"
+    aria-label="团队成员"
   />
 </template>

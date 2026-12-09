@@ -24,6 +24,6 @@ const value = ref('button');
     :nodes="nodes"
     :default-expanded-keys="['src']"
     placeholder="选择文件"
-    label="项目文件"
+    aria-label="项目文件"
   />
 </template>

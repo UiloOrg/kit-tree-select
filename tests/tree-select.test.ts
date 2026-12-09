@@ -1,13 +1,15 @@
 import { UPopover } from '@uilo/kit-popover';
 import { mount } from '@vue/test-utils';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { UTreeSelect } from '../src';
 import {
   collectDescendantKeys,
   filterTree,
   flattenTree,
+  normalizeTreeSelectNodes,
   rawCheckedToValues,
+  resolveTreeSelectFieldNames,
   valuesToRawChecked,
 } from '../src/tree-select-helpers';
 
@@ -58,6 +60,37 @@ describe('tree select helpers', () => {
     expect(
       rawCheckedToValues(['root', 'a', 'b'], map, nodes, { strategy: 'all', strict: false }),
     ).toEqual(['root', 'a', 'b']);
+  });
+  it('按字段映射规范化自定义节点', () => {
+    const fields = resolveTreeSelectFieldNames({ key: 'id', label: 'name', children: 'items' });
+    const normalized = normalizeTreeSelectNodes(
+      [
+        {
+          id: 'zhejiang',
+          name: '浙江',
+          items: [{ id: 'hangzhou', name: '杭州' }],
+        },
+      ],
+      fields,
+    );
+    expect(normalized).toEqual([
+      {
+        key: 'zhejiang',
+        label: '浙江',
+        children: [{ key: 'hangzhou', label: '杭州' }],
+      },
+    ]);
+  });
+
+  it('未指定字段映射时使用标准字段', () => {
+    expect(resolveTreeSelectFieldNames()).toEqual({
+      key: 'key',
+      label: 'label',
+      children: 'children',
+      disabled: 'disabled',
+      selectable: 'selectable',
+      icon: 'icon',
+    });
   });
 });
 
@@ -172,6 +205,172 @@ describe('UTreeSelect', () => {
     await wrapper.find('.u-tree-select').trigger('click');
     await wrapper.vm.$nextTick();
     expect(document.querySelector('.u-drawer')).not.toBeNull();
+    wrapper.unmount();
+  });
+
+  it('字段映射渲染自定义键与文本', async () => {
+    const wrapper = mount(UTreeSelect, {
+      props: {
+        nodes: [
+          {
+            id: 'zhejiang',
+            name: '浙江',
+            items: [{ id: 'hangzhou', name: '杭州' }],
+          },
+        ],
+        fieldNames: { key: 'id', label: 'name', children: 'items' },
+        defaultExpandedKeys: ['zhejiang'],
+      },
+      attachTo: document.body,
+    });
+    await wrapper.find('.u-tree-select').trigger('click');
+    const visible = [...document.querySelectorAll<HTMLElement>('.u-tree__label')].map((item) =>
+      item.textContent?.trim(),
+    );
+    expect(visible).toContain('杭州');
+    wrapper.unmount();
+  });
+
+  it('只读时聚焦但不打开面板', async () => {
+    const wrapper = mount(UTreeSelect, {
+      props: { nodes, readOnly: true, defaultExpandedKeys: ['root'] },
+      attachTo: document.body,
+    });
+    await wrapper.find('.u-tree-select').trigger('click');
+    expect(document.querySelector('.u-tree__label')).toBeNull();
+    expect(wrapper.emitted('update:open')).toBeUndefined();
+    expect(wrapper.find('.u-tree-select').attributes('aria-readonly')).toBe('true');
+    wrapper.unmount();
+  });
+
+  it('超过最大数量时忽略本次选择', async () => {
+    const wrapper = mount(UTreeSelect, {
+      props: {
+        nodes: [
+          { key: 'a', label: '甲' },
+          { key: 'b', label: '乙' },
+        ],
+        multiple: true,
+        max: 1,
+      },
+      attachTo: document.body,
+    });
+    await wrapper.find('.u-tree-select').trigger('click');
+    const labels = [...document.querySelectorAll<HTMLElement>('.u-tree__label')];
+    labels[0]!.click();
+    await wrapper.vm.$nextTick();
+    labels[1]!.click();
+    await wrapper.vm.$nextTick();
+    const emissions = wrapper.emitted('update:modelValue') ?? [];
+    expect(emissions.at(-1)).toEqual([['a']]);
+    wrapper.unmount();
+  });
+
+  it('受控展开等待父级更新', async () => {
+    const wrapper = mount(UTreeSelect, {
+      props: { nodes, open: false, defaultExpandedKeys: ['root'] },
+      attachTo: document.body,
+    });
+    await wrapper.find('.u-tree-select').trigger('click');
+    expect(wrapper.emitted('update:open')?.[0]).toEqual([true]);
+    expect(document.querySelector('.u-tree__label')).toBeNull();
+    await wrapper.setProps({ open: true });
+    await wrapper.vm.$nextTick();
+    expect(document.querySelector('.u-tree__label')).not.toBeNull();
+    wrapper.unmount();
+  });
+
+  it('移动端关闭确认后点选即提交', async () => {
+    const wrapper = mount(UTreeSelect, {
+      props: {
+        nodes: [
+          { key: 'a', label: '甲' },
+          { key: 'b', label: '乙' },
+        ],
+        multiple: true,
+        checkable: true,
+        mobileMode: 'sheet',
+        needConfirm: false,
+      },
+      attachTo: document.body,
+    });
+    await wrapper.find('.u-tree-select').trigger('click');
+    const checkbox = await vi.waitFor(() => {
+      const input = document.querySelector<HTMLInputElement>('input[type="checkbox"]');
+      expect(input).not.toBeNull();
+      return input!;
+    });
+    checkbox.click();
+    await wrapper.vm.$nextTick();
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([['a']]);
+    wrapper.unmount();
+  });
+
+  it('移动端最少数量未满足时禁用确认', async () => {
+    const wrapper = mount(UTreeSelect, {
+      props: {
+        nodes: [
+          { key: 'a', label: '甲' },
+          { key: 'b', label: '乙' },
+        ],
+        multiple: true,
+        checkable: true,
+        mobileMode: 'sheet',
+        min: 2,
+      },
+      attachTo: document.body,
+    });
+    await wrapper.find('.u-tree-select').trigger('click');
+    const checkbox = await vi.waitFor(() => {
+      const input = document.querySelector<HTMLInputElement>('input[type="checkbox"]');
+      expect(input).not.toBeNull();
+      return input!;
+    });
+    checkbox.click();
+    await wrapper.vm.$nextTick();
+    const confirm = document.querySelector<HTMLButtonElement>(
+      '[data-uilo-drawer-action="confirm"]',
+    );
+    expect(confirm?.disabled).toBe(true);
+    wrapper.unmount();
+  });
+
+  it('渲染加载态、标签插槽与桌面底部插槽', async () => {
+    const wrapper = mount(UTreeSelect, {
+      props: {
+        nodes,
+        multiple: true,
+        modelValue: ['a', 'b', 'c'],
+        maxTagCount: 1,
+        loading: true,
+        defaultExpandedKeys: ['root'],
+      },
+      slots: {
+        tag: ({ label }: { label: string }) => `tag:${label}`,
+        maxTagPlaceholder: ({ count }: { count: number }) => `more:${count}`,
+        loading: () => 'loading-text',
+        footer: () => 'footer-text',
+      },
+      attachTo: document.body,
+    });
+    await wrapper.find('.u-tree-select').trigger('click');
+    await wrapper.vm.$nextTick();
+    expect(document.body.textContent).toContain('tag:甲');
+    expect(document.body.textContent).toContain('more:2');
+    expect(document.body.textContent).toContain('loading-text');
+    expect(document.body.textContent).toContain('footer-text');
+    wrapper.unmount();
+  });
+
+  it('透传内部气泡标题插槽', async () => {
+    const wrapper = mount(UTreeSelect, {
+      props: { nodes, defaultExpandedKeys: ['root'] },
+      slots: { 'sub-component-popover-title': () => 'popover-title' },
+      attachTo: document.body,
+    });
+    await wrapper.find('.u-tree-select').trigger('click');
+    await wrapper.vm.$nextTick();
+    expect(document.querySelector('.u-popover__title')?.textContent?.trim()).toBe('popover-title');
     wrapper.unmount();
   });
 });

@@ -16,6 +16,8 @@ const nodes: TreeSelectNode[] = [
 ];
 
 const value = ref('');
+const match = (query: string, node: TreeSelectNode): boolean =>
+  node.label.toLowerCase().includes(query.toLowerCase());
 </script>
 
 <template>
@@ -24,8 +26,9 @@ const value = ref('');
     :nodes="nodes"
     searchable
     show-path
+    :filter-method="match"
     :default-expanded-keys="['components']"
     placeholder="Search components"
-    label="Component"
+    aria-label="Search components"
   />
 </template>

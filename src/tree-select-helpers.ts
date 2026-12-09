@@ -1,4 +1,90 @@
-import type { TreeSelectNode } from './UTreeSelect.vue';
+import type { TreeSelectFieldNames, TreeSelectInputNode, TreeSelectNode } from './UTreeSelect.vue';
+
+/** 解析后的字段映射。 */
+export interface ResolvedTreeSelectFieldNames {
+  key: string;
+  label: string;
+  children: string;
+  disabled: string;
+  selectable: string;
+  icon: string;
+}
+
+const pickFieldName = (value: string | undefined, fallback: string): string => value ?? fallback;
+
+/** 解析字段映射；未指定时使用标准字段。 */
+export const resolveTreeSelectFieldNames = (
+  fieldNames?: TreeSelectFieldNames,
+): ResolvedTreeSelectFieldNames => {
+  const names = fieldNames ?? {};
+  return {
+    key: pickFieldName(names.key, 'key'),
+    label: pickFieldName(names.label, 'label'),
+    children: pickFieldName(names.children, 'children'),
+    disabled: pickFieldName(names.disabled, 'disabled'),
+    selectable: pickFieldName(names.selectable, 'selectable'),
+    icon: pickFieldName(names.icon, 'icon'),
+  };
+};
+
+const readString = (value: unknown): string | undefined =>
+  typeof value === 'string' ? value : undefined;
+const readBoolean = (value: unknown): boolean | undefined =>
+  typeof value === 'boolean' ? value : undefined;
+
+const normalizeChildren = (
+  value: unknown,
+  fieldNames: ResolvedTreeSelectFieldNames,
+): TreeSelectNode[] | undefined => {
+  if (!Array.isArray(value) || !value.length) return undefined;
+  return normalizeTreeSelectNodes(value as TreeSelectInputNode[], fieldNames);
+};
+
+const applyOptionalFields = (
+  node: TreeSelectNode,
+  record: Record<string, unknown>,
+  fieldNames: ResolvedTreeSelectFieldNames,
+): void => {
+  const disabled = readBoolean(record[fieldNames.disabled]);
+  if (disabled !== undefined) node.disabled = disabled;
+  const selectable = readBoolean(record[fieldNames.selectable]);
+  if (selectable !== undefined) node.selectable = selectable;
+  const icon = readString(record[fieldNames.icon]);
+  if (icon !== undefined) node.icon = icon;
+  const children = normalizeChildren(record[fieldNames.children], fieldNames);
+  if (children) node.children = children;
+};
+
+const normalizeNode = (
+  input: TreeSelectInputNode,
+  fieldNames: ResolvedTreeSelectFieldNames,
+): TreeSelectNode | null => {
+  if (!input || typeof input !== 'object') return null;
+  const record = input as Record<string, unknown>;
+  const rawKey = record[fieldNames.key];
+  if (rawKey === undefined || rawKey === null || rawKey === '') return null;
+  const key = String(rawKey);
+  const rawLabel = record[fieldNames.label];
+  const node: TreeSelectNode = {
+    key,
+    label: rawLabel === undefined || rawLabel === null ? key : String(rawLabel),
+  };
+  applyOptionalFields(node, record, fieldNames);
+  return node;
+};
+
+/** 把自定义字段的节点规范化为标准结构；缺少键的节点会被跳过。 */
+export const normalizeTreeSelectNodes = (
+  nodes: TreeSelectInputNode[],
+  fieldNames: ResolvedTreeSelectFieldNames,
+): TreeSelectNode[] => {
+  const out: TreeSelectNode[] = [];
+  for (const input of nodes) {
+    const node = normalizeNode(input, fieldNames);
+    if (node) out.push(node);
+  }
+  return out;
+};
 
 /** 扁平节点信息。 */
 export interface TreeNodeInfo {
