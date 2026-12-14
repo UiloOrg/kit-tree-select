@@ -16,7 +16,7 @@
 - 分类：表单
 - 起始版本：0.1.0
 - 仓库：[UiloOrg/kit-tree-select](https://github.com/UiloOrg/kit-tree-select)
-- 文档：[uilo.dev/zh-CN/components/tree-select](https://uilo.dev/zh-CN/components/tree-select)
+- 文档：[uiloorg.github.io/kit/zh-CN/components/tree-select](https://uiloorg.github.io/kit/zh-CN/components/tree-select)
 
 ## 安装
 
@@ -1124,7 +1124,7 @@ const value = ref('hz');
 树形选择输入节点；使用 fieldNames 时可省略标准字段。
 
 ```ts
-TreeSelectNode | (Record<string, unknown>);
+TreeSelectNode | Record<string, unknown>;
 ```
 
 #### `TreeSelectFieldNames`

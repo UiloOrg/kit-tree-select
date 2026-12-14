@@ -13,10 +13,10 @@ English | [简体中文](https://github.com/UiloOrg/kit-tree-select/blob/main/RE
 
 Select one or more nodes from hierarchical data with search, path labels, check linkage, field mapping and a mobile panel.
 
-- Category：Form
-- Since：0.1.0
-- Repository：[UiloOrg/kit-tree-select](https://github.com/UiloOrg/kit-tree-select)
-- Documentation：[uilo.dev/components/tree-select](https://uilo.dev/components/tree-select)
+- Category: Form
+- Since: 0.1.0
+- Repository: [UiloOrg/kit-tree-select](https://github.com/UiloOrg/kit-tree-select)
+- Documentation: [uiloorg.github.io/kit/components/tree-select](https://uiloorg.github.io/kit/components/tree-select)
 
 ## Install
 
@@ -1124,7 +1124,7 @@ const value = ref('hz');
 Input node; standard fields may be omitted when fieldNames is used.
 
 ```ts
-TreeSelectNode | (Record<string, unknown>);
+TreeSelectNode | Record<string, unknown>;
 ```
 
 #### `TreeSelectFieldNames`
