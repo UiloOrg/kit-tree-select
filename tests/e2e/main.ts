@@ -16,6 +16,9 @@ import SlotsDemo from '../../examples/SlotsDemo.vue';
 import StatesDemo from '../../examples/StatesDemo.vue';
 import StrategyDemo from '../../examples/StrategyDemo.vue';
 
+import TreeSelectCoverageDemo from './TreeSelectCoverageDemo.vue';
+import TreeSelectSheetDemo from './TreeSelectSheetDemo.vue';
+
 const demos: Record<string, Component> = {
   basic: BasicDemo,
   sizes: SizesDemo,
@@ -32,6 +35,8 @@ const demos: Record<string, Component> = {
   open: OpenDemo,
   inner: InnerDemo,
   columns: ColumnsDemo,
+  lab: TreeSelectCoverageDemo,
+  sheet: TreeSelectSheetDemo,
 };
 
 const demo = new URLSearchParams(window.location.search).get('demo');
