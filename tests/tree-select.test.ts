@@ -46,6 +46,7 @@ describe('tree select helpers', () => {
   it('父节点值展开为后代原始勾选键', () => {
     const map = new Map(flattenTree(nodes).map((info) => [info.node.key, info] as const));
     expect(valuesToRawChecked(['root'], map)).toEqual(['root', 'a', 'b']);
+    expect(valuesToRawChecked(['root', 'missing'], map)).toEqual(['root', 'a', 'b', 'missing']);
     expect(collectDescendantKeys(nodes[0]!)).toEqual(['root', 'a', 'b']);
   });
 
@@ -57,6 +58,9 @@ describe('tree select helpers', () => {
     expect(
       rawCheckedToValues(['root', 'a', 'b'], map, nodes, { strategy: 'parent', strict: false }),
     ).toEqual(['root']);
+    expect(rawCheckedToValues(['a'], map, nodes, { strategy: 'parent', strict: false })).toEqual([
+      'a',
+    ]);
     expect(
       rawCheckedToValues(['root', 'a', 'b'], map, nodes, { strategy: 'all', strict: false }),
     ).toEqual(['root', 'a', 'b']);
@@ -371,6 +375,44 @@ describe('UTreeSelect', () => {
     await wrapper.find('.u-tree-select').trigger('click');
     await wrapper.vm.$nextTick();
     expect(document.querySelector('.u-popover__title')?.textContent?.trim()).toBe('popover-title');
+    wrapper.unmount();
+  });
+
+  it('clearable 在选中时渲染清除按钮并清空', async () => {
+    const wrapper = mount(UTreeSelect, {
+      props: { nodes, modelValue: 'a', clearable: true },
+      attachTo: document.body,
+    });
+    const clear = wrapper.find('.u-tree-select__clear');
+    expect(clear.exists()).toBe(true);
+    expect(wrapper.find('.u-tree-select__value').text()).toContain('甲');
+    await clear.trigger('click');
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['']);
+    expect(wrapper.emitted('clear')).toHaveLength(1);
+    wrapper.unmount();
+  });
+
+  it('移动 sheet 搜索框可输入并派发 search', async () => {
+    const wrapper = mount(UTreeSelect, {
+      props: { nodes, mobileMode: 'sheet', searchable: true, multiple: true },
+      attachTo: document.body,
+    });
+    await wrapper.find('.u-tree-select').trigger('click');
+    const search = await vi.waitFor(() => {
+      const input = document.querySelector<HTMLInputElement>('.u-tree-select__search');
+      expect(input).not.toBeNull();
+      return input!;
+    });
+    search.value = '甲';
+    search.dispatchEvent(new Event('input'));
+    await wrapper.vm.$nextTick();
+    search.dispatchEvent(new Event('input'));
+    await wrapper.vm.$nextTick();
+    expect(wrapper.emitted('search')?.at(-1)).toEqual(['甲']);
+    const labels = [...document.querySelectorAll<HTMLElement>('.u-tree__label')].map((item) =>
+      item.textContent?.trim(),
+    );
+    expect(labels).toContain('甲');
     wrapper.unmount();
   });
 });
