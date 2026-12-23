@@ -9,8 +9,6 @@
 
 [English](https://github.com/UiloOrg/kit-tree-select/blob/main/README.md) | 简体中文
 
-> 自动生成，请修改组件 `<script>` 块的 TSDoc、`src/i18n/*.json` 文案或 `package.json` 的 `uilo` 后运行 `pnpm docs:gen`。
-
 从层级数据中选择单个或多个节点，支持搜索、路径、勾选联动、字段映射与移动端面板。
 
 - 分类：表单

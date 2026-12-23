@@ -9,8 +9,6 @@
 
 English | [简体中文](https://github.com/UiloOrg/kit-tree-select/blob/main/README.zh-CN.md)
 
-> Auto-generated. Edit TSDoc in the component `<script>` block, copy in `src/i18n/*.json`, or `uilo` in `package.json`, then run `pnpm docs:gen`.
-
 Select one or more nodes from hierarchical data with search, path labels, check linkage, field mapping and a mobile panel.
 
 - Category: Form
