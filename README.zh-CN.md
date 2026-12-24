@@ -12,7 +12,6 @@
 从层级数据中选择单个或多个节点，支持搜索、路径、勾选联动、字段映射与移动端面板。
 
 - 分类：表单
-- 起始版本：0.1.0
 - 仓库：[UiloOrg/kit-tree-select](https://github.com/UiloOrg/kit-tree-select)
 - 文档：[uiloorg.github.io/kit/zh-CN/components/tree-select](https://uiloorg.github.io/kit/zh-CN/components/tree-select)
 

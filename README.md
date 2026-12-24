@@ -12,7 +12,6 @@ English | [简体中文](https://github.com/UiloOrg/kit-tree-select/blob/main/RE
 Select one or more nodes from hierarchical data with search, path labels, check linkage, field mapping and a mobile panel.
 
 - Category: Form
-- Since: 0.1.0
 - Repository: [UiloOrg/kit-tree-select](https://github.com/UiloOrg/kit-tree-select)
 - Documentation: [uiloorg.github.io/kit/components/tree-select](https://uiloorg.github.io/kit/components/tree-select)
 
