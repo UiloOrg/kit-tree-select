@@ -1,7 +1,7 @@
 {
   "name": "@uilo/kit-tree-select",
   "version": "1.0.0",
-  "description": "Uilo base-vue UTreeSelect 树形选择器组件",
+  "description": "UTreeSelect tree select component for Uilo base-vue",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
